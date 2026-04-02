@@ -6,26 +6,41 @@ import edu.princeton.cs.introcs.StdDraw;
 public class Game {
 
 	public static void main(String[] args) {
-		double lv = 0.005;
-		double uv = 0.01;
-		int b = 3;
-		double r = 0.025;
-		int s = 0;
-		int hs = 0;
-		double px = 0.5;
-		double py = 0.5;
-		double ps = 0.01;
-		double[] bx = new double[b];
-		double[] bY = new double[b];
-		double[] bxv = new double[b];
-		double[] bYv = new double[b];
 		
-		for(int i = 0; i < b; i++) {
-			bx[i] = Math.random();
-			bY[i] = Math.random();
-			bxv[i] = Math.random() * (uv - lv) + lv;
-			bYv[i] = Math.random() * (uv - lv) + lv;
-		}
+		double radius = 0.025; 
+		
+		Player player = new Player(0.5, 0.5, 0.01, radius);
+
+		double minRedSpeed = 0.005; 
+		double maxRedSpeed = 0.01; 
+		
+		int numRedBalls = 3; 
+
+		RedBalls redBalls = new RedBalls(minRedSpeed, maxRedSpeed, radius);
+		
+		
+			
+		int score = 0; 
+		int highScore = 0; 
+	
+		// // player coords
+		// double playerX = 0.5; 
+		// double playerY = 0.5;
+
+		// double playerSpeed = 0.01; // player speed 
+
+
+		// double[] redBallX = new double[numRedBalls];
+		// double[] redBallY = new double[numRedBalls];
+		// double[] redBallXVelocity = new double[numRedBalls];
+		// double[] redBallYVel= new double[numRedBalls];
+		
+		// for(int i = 0; i < numRedBalls; i++) {
+		// 	redBallX[i] = Math.random();
+		// 	redBallY[i] = Math.random();
+		// 	redBallXVelocity[i] = Math.random() * (maxRedSpeed - minRedSpeed) + minRedSpeed;
+		// 	redBallYVel[i] = Math.random() * (maxRedSpeed - minRedSpeed) + minRedSpeed;
+		// }
 		
 		StdDraw.enableDoubleBuffering();
 		
@@ -36,115 +51,101 @@ public class Game {
 			
 			StdDraw.clear();
 			boolean c = false;
-			for(int i = 0; i < b; i++) {
+			for(int i = 0; i < numRedBalls; i++) {
 				
 			
-				bx[i] = bx[i] + bxv[i];
-				bY[i] = bY[i] + bYv[i];
-				if(bx[i] + r > 1 || bx[i] - r < 0) { 
-					bxv[i] = -bxv[i];
-				}
-				if(bY[i] + r > 1 || bY[i] - r < 0) { 
-					bYv[i] = -bYv[i];
-				}
-				for(int j = 0; j < b; j++) {
+				redBallX[i] = redBallX[i] + redBallXVelocity[i];
+				redBallY[i] = redBallY[i] + redBallYVel[i];
+
+				redBalls.bounceOffTheWalls();
+
+
+				for(int j = 0; j < numRedBalls; j++) {
 					if(i != j) {
-						double d = Math.sqrt(Math.pow(bx[i] - bx[j], 2) + Math.pow(bY[i] - bY[j], 2));
-						if(d < 2 * r) {
-							bxv[i] = -bxv[i];
-							bYv[i] = -bYv[i];
+						double d = Math.sqrt(Math.pow(redBallX[i] - redBallX[j], 2) + Math.pow(redBallY[i] - redBallY[j], 2));
+						if(d < 2 * radius) {
+							redBallXVelocity[i] = -redBallXVelocity[i];
+							redBallYVel[i] = -redBallYVel[i];
 						}
 					}
 				}
 				
-				double d = Math.sqrt(Math.pow(bx[i] - px, 2) + Math.pow(bY[i] - py, 2));
-				if(d < 2 * r) {
+				//dectecting collisions 
+				double d = Math.sqrt(Math.pow(redBallX[i] - playerX, 2) + Math.pow(redBallY[i] - playerY, 2));
+				if(d < 2 * radius) {
 					c = true;
 				}
 			}
 			
 			if(c) {
-				b = 3;
-				for(int i = 0; i < b; i++) {
-					bx[i] = Math.random();
-					bY[i] = Math.random();
-					bxv[i] = Math.random() * (uv - lv) + lv;
-					bYv[i] = Math.random() * (uv - lv) + lv;
-					s = 0;
+				numRedBalls = 3;
+				for(int i = 0; i < numRedBalls; i++) {
+					redBalls.moveRedBalls();
+
+					score = 0;
 					st = System.currentTimeMillis();
 					dt = System.currentTimeMillis();
-					px = 0.5;
-					py = 0.5;
+					
+					player.resetPlayerPosition();
 				}
 				
 				
 			}
 			
-			if(StdDraw.isKeyPressed(KeyEvent.VK_W)) {
-				py = py + ps;
+			if(StdDraw.isKeyPressed(KeyEvent.VK_W)) { // 
+				player.moveUp();
 			}
 			if(StdDraw.isKeyPressed(KeyEvent.VK_S)) {
-				py = py - ps;
+				player.moveDown();
 			}
 			if(StdDraw.isKeyPressed(KeyEvent.VK_A)) {
-				px = px - ps;
+				player.moveLeft();
 			}
 			if(StdDraw.isKeyPressed(KeyEvent.VK_D)) {
-				px = px + ps;
+				player.moveRight();
 			}
 			
-			if(px > 1) {
-				px = 1;
-			}
-			if(px < 0) {
-				px = 0;
-			}
-			if(py > 1) {
-				py = 1;
-			}
-			if(py < 0) {
-				py = 0;
-			}
+			player.playerStayInBounds();
 			
 			long now = System.currentTimeMillis();
 			if(now > st + 1000) {
-				s++;
-				if(s > hs) {
-					hs = s;
+				score++;
+				if(score > highScore) {
+					highScore = score;
 				}
 				st = now;
 			}
 			
 			if(now > dt + 10000) {
-				b++;
-				double[] ballXnew = new double[b];
-				double[] ballYnew = new double[b];
-				double[] ballXVnew = new double[b];
-				double[] ballYVnew = new double[b];
-				for(int i = 0; i < b - 1; i++) {
-					ballXnew[i] = bx[i];
-					ballYnew[i] = bY[i];
-					ballXVnew[i] = bxv[i];
-					ballYVnew[i] = bYv[i];
+				numRedBalls++;
+				double[] ballXnew = new double[numRedBalls];
+				double[] ballYnew = new double[numRedBalls];
+				double[] ballXVnew = new double[numRedBalls];
+				double[] ballYVnew = new double[numRedBalls];
+				for(int i = 0; i < numRedBalls - 1; i++) {
+					ballXnew[i] = redBallX[i];
+					ballYnew[i] = redBallY[i];
+					ballXVnew[i] = redBallXVelocity[i];
+					ballYVnew[i] = redBallYVel[i];
 				}
-				ballXnew[b-1] = Math.random();
-				ballYnew[b-1] = Math.random();
-				ballXVnew[b-1] = Math.random() * (uv - lv) + lv;
-				ballYVnew[b-1] = Math.random() * (uv - lv) + lv;
-				bx = ballXnew;
-				bY = ballYnew;
-				bxv = ballXVnew;
-				bYv = ballYVnew;
+				ballXnew[numRedBalls-1] = Math.random();
+				ballYnew[numRedBalls-1] = Math.random();
+				ballXVnew[numRedBalls-1] = Math.random() * (maxRedSpeed - minRedSpeed) + minRedSpeed;
+				ballYVnew[numRedBalls-1] = Math.random() * (maxRedSpeed - minRedSpeed) + minRedSpeed;
+				redBallX = ballXnew;
+				redBallY = ballYnew;
+				redBallXVelocity = ballXVnew;
+				redBallYVel = ballYVnew;
 				dt = now;
 			}
 			StdDraw.setPenColor(Color.red);
-			for(int i = 0; i < b; i++) {
-				StdDraw.filledCircle(bx[i], bY[i], r);
+			for(int i = 0; i < numRedBalls; i++) {
+				StdDraw.filledCircle(redBallX[i], redBallY[i], radius);
 			}
 			
 			StdDraw.setPenColor(Color.black);
-			StdDraw.filledCircle(px, py, r);
-			StdDraw.text(0.5, 0.1, "Score: " + s + " High Score: " + hs);
+			StdDraw.filledCircle(playerX, playerY, radius);
+			StdDraw.text(0.5, 0.1, "Score: " + score + " High Score: " + highScore);
 			
 			StdDraw.show();
 			StdDraw.pause(10);
